@@ -1,0 +1,8 @@
+[
+  {"id": 1, "name": "Sample Meals Corner", "category": "restaurant", "lat": 10.0285, "lng": 76.3295, "price_level": 120, "description": "SAMPLE DATA: cheap meals near the gate", "osm_id": null, "verified": false},
+  {"id": 2, "name": "Sample Chai Point", "category": "cafe", "lat": 10.0270, "lng": 76.3310, "price_level": 60, "description": "SAMPLE DATA: tea and snacks", "osm_id": null, "verified": false},
+  {"id": 3, "name": "Sample Public Library", "category": "library", "lat": 10.0300, "lng": 76.3270, "price_level": null, "description": "SAMPLE DATA: quiet study space", "osm_id": null, "verified": false},
+  {"id": 4, "name": "Sample Park", "category": "park", "lat": 10.0255, "lng": 76.3265, "price_level": null, "description": "SAMPLE DATA: evening walks", "osm_id": null, "verified": false},
+  {"id": 5, "name": "Sample Clinic", "category": "clinic", "lat": 10.0310, "lng": 76.3320, "price_level": 300, "description": "SAMPLE DATA: general physician", "osm_id": null, "verified": false},
+  {"id": 6, "name": "Sample Bus Stop", "category": "bus_stop", "lat": 10.0262, "lng": 76.3288, "price_level": null, "description": "SAMPLE DATA: buses to Ernakulam", "osm_id": null, "verified": false}
+]
