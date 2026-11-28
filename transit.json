@@ -1,0 +1,26 @@
+{
+  "1": {
+    "bus": {
+      "from": "MEC",
+      "duration_min": 35,
+      "fare_rs": null,
+      "sample": true,
+      "steps": [
+        "Walk to the nearest bus stop outside MEC",
+        "Board a bus heading towards Kalamassery / CUSAT side",
+        "Get down near TinkerSpace and walk the last stretch"
+      ]
+    },
+    "metro": {
+      "from": "MEC",
+      "duration_min": 40,
+      "fare_rs": null,
+      "sample": true,
+      "steps": [
+        "Get to the nearest Kochi Metro station",
+        "Ride to the station closest to TinkerSpace",
+        "Walk or take an auto for the last stretch"
+      ]
+    }
+  }
+}
