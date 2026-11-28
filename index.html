@@ -9,94 +9,117 @@
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, -apple-system, sans-serif; color: #1f2937; }
   #map { position: fixed; inset: 0; }
-  .glass { background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-radius: 18px; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+  .glass { background: rgba(255,255,255,.95); backdrop-filter: blur(8px); border-radius: 18px; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
   button { font: inherit; cursor: pointer; }
   input, select, textarea { font: inherit; }
 
-  /* ---------- top search card ---------- */
-  #search { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 28px)); z-index: 1100; padding: 10px 14px 12px; border-radius: 26px; }
-  .row { position: relative; display: flex; align-items: center; gap: 10px; background: #f3f4f6; border-radius: 16px; padding: 4px 10px; margin-bottom: 6px; }
-  .row input { flex: 1; border: none; background: transparent; padding: 9px 2px; outline: none; min-width: 0; }
+  /* ---------- search card (always visible) ---------- */
+  #search { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); width: min(580px, calc(100vw - 24px)); z-index: 1100; padding: 8px 12px 8px; border-radius: 26px; }
+  .row { position: relative; display: flex; align-items: center; gap: 10px; background: #f3f4f6; border-radius: 16px; padding: 2px 8px 2px 10px; margin-bottom: 5px; }
+  .row input { flex: 1; border: none; background: transparent; padding: 8px 2px; outline: none; min-width: 0; }
   .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
   .dot.from { background: #2563eb; box-shadow: 0 0 0 4px rgba(37,99,235,.2); }
   .dot.to { background: #ef4444; box-shadow: 0 0 0 4px rgba(239,68,68,.2); }
-  .row button { border: none; background: none; font-size: 1.1rem; }
+  #locBtn { border: none; background: none; font-size: 1.1rem; }
+  #startBtn { border: none; background: #16a34a; color: #fff; border-radius: 14px; padding: 7px 14px; font-weight: 600; white-space: nowrap; transition: transform .15s, background .15s; }
+  #startBtn:hover { background: #15803d; transform: scale(1.04); }
   .sugg { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.2); list-style: none; margin: 0; padding: 4px; z-index: 1300; max-height: 240px; overflow: auto; }
   .sugg:empty { display: none; }
   .sugg li { padding: 8px 10px; border-radius: 10px; cursor: pointer; font-size: .92rem; display: flex; justify-content: space-between; gap: 8px; }
   .sugg li:hover { background: #eff6ff; }
   .sugg small { color: #6b7280; white-space: nowrap; }
-  #modes { display: flex; justify-content: space-around; margin-top: 8px; }
-  .mode { border: none; background: transparent; border-radius: 14px; padding: 6px 10px; display: flex; flex-direction: column; align-items: center; min-width: 58px; transition: transform .15s, background .15s; }
+  #modes { display: flex; justify-content: space-around; }
+  .mode { border: none; background: transparent; border-radius: 14px; padding: 3px 10px; display: flex; flex-direction: column; align-items: center; min-width: 58px; transition: transform .15s, background .15s; }
   .mode:hover { background: #eff6ff; transform: translateY(-2px); }
   .mode.active { background: #dbeafe; }
-  .mode .ico { font-size: 1.5rem; line-height: 1.2; }
-  .mode .t { font-size: .75rem; color: #6b7280; }
-  #hint { text-align: center; font-size: .8rem; color: #b45309; min-height: 1em; margin-top: 4px; }
+  .mode .ico { font-size: 1.35rem; line-height: 1.2; }
+  .mode .t { font-size: .72rem; color: #6b7280; }
+  #hint { text-align: center; font-size: .78rem; color: #b45309; min-height: 1.1em; }
 
-  /* ---------- left sidebar ---------- */
-  #sidebar { position: fixed; left: 14px; top: 14px; bottom: 14px; width: 250px; z-index: 1000; padding: 14px; display: flex; flex-direction: column; }
-  #sidebar h1 { font-size: 1.1rem; margin: 0 0 2px; }
-  .sub { font-size: .78rem; color: #6b7280; margin-bottom: 10px; }
-  .cat { display: flex; align-items: center; gap: 10px; width: 100%; border: none; background: transparent; padding: 7px 10px; border-radius: 12px; text-align: left; transition: background .15s, transform .15s; }
-  .cat:hover { background: #f3f4f6; transform: translateX(3px); }
-  .cat.active { background: #dbeafe; font-weight: 600; }
-  .cat .n { margin-left: auto; font-size: .75rem; background: #e5e7eb; border-radius: 10px; padding: 1px 8px; }
-  #list { flex: 1; overflow-y: auto; margin-top: 10px; border-top: 1px solid #e5e7eb; padding-top: 6px; }
+  /* ---------- pull-down drawer ---------- */
+  #pull { position: fixed; left: 50%; transform: translateX(-50%); z-index: 1100; border: none; padding: 6px 20px; border-radius: 16px; font-size: .85rem; font-weight: 600; touch-action: none; }
+  #drawer { position: fixed; left: 50%; transform: translate(-50%, calc(-100% - 80px)); opacity: 0; pointer-events: none; width: min(900px, calc(100vw - 24px)); max-height: min(62vh, calc(100vh - var(--dtop, 260px) - 14px)); overflow-y: auto; z-index: 1050; padding: 14px 16px; transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+  #drawer.open { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+  #tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tab { flex: 1; border: none; background: #f3f4f6; border-radius: 14px; padding: 9px; font-weight: 600; transition: background .2s, transform .15s; }
+  .tab:hover { transform: translateY(-1px); }
+  .tab.active { background: #2563eb; color: #fff; }
+  .tab.date.active { background: #db2777; }
+  .tabsec { display: none; }
+  .tabsec.active { display: block; animation: slideIn .3s ease both; }
+  .split { display: flex; gap: 16px; align-items: flex-start; }
+  .grow { flex: 1; min-width: 0; }
+  h2 { font-size: 1rem; margin: 0 0 6px; }
+  .sub { font-size: .8rem; color: #6b7280; margin-bottom: 8px; }
+  #cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .cat { display: flex; align-items: center; gap: 6px; border: 1px solid #d1d5db; background: #fff; padding: 5px 12px; border-radius: 16px; transition: transform .15s, background .15s; }
+  .cat:hover { transform: translateY(-2px); }
+  .cat.active { background: #dbeafe; border-color: #2563eb; font-weight: 600; }
+  .cat .n { font-size: .72rem; background: #e5e7eb; border-radius: 10px; padding: 0 7px; }
   .place { padding: 8px 10px; border-radius: 12px; cursor: pointer; animation: slideIn .3s ease both; }
   .place:hover { background: #f3f4f6; }
   .place small { color: #6b7280; }
   .price-tag { float: right; font-size: .75rem; padding: 1px 8px; border-radius: 10px; color: #fff; }
-  #addBtn { margin-top: 8px; border: none; border-radius: 12px; padding: 9px; background: #2563eb; color: #fff; }
-  #addForm { display: none; margin-top: 8px; }
+  .goBtn { float: right; margin-left: 6px; border: none; background: #16a34a; color: #fff; border-radius: 10px; padding: 2px 10px; font-size: .78rem; }
+  .group { font-size: .78rem; color: #6b7280; margin: 10px 0 2px; text-transform: uppercase; letter-spacing: .04em; }
+  #addBtn { margin-top: 8px; border: none; border-radius: 12px; padding: 8px 12px; background: #2563eb; color: #fff; }
+  #addForm { display: none; margin-top: 8px; max-width: 360px; }
   #addForm input, #addForm select, #addForm textarea { width: 100%; padding: 6px; margin: 3px 0; border: 1px solid #d1d5db; border-radius: 8px; }
   #addForm button { width: 100%; border: none; border-radius: 8px; padding: 7px; background: #16a34a; color: #fff; }
   #addHint { font-size: .78rem; color: #2563eb; }
+  #ideaBox { background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 16px; padding: 12px 14px; margin: 8px 0; animation: pop .35s ease both; }
+  #ideaBox h3 { margin: 0 0 4px; color: #be185d; }
+  .pinkBtn { border: none; background: #db2777; color: #fff; border-radius: 12px; padding: 8px 14px; margin: 4px 6px 0 0; font-weight: 600; }
+  .softBtn { border: none; background: #fce7f3; color: #be185d; border-radius: 12px; padding: 8px 14px; margin: 4px 6px 0 0; }
 
-  /* ---------- right price slider ---------- */
-  #priceBox { position: fixed; right: 14px; top: 50%; transform: translateY(-50%); z-index: 1000; width: 74px; padding: 12px 0 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  #priceVal { font-weight: 700; font-size: .95rem; transition: color .3s; }
-  #priceVal.bump { animation: bump .3s ease; }
-  #rupees { font-size: .8rem; letter-spacing: 1px; min-height: 1em; }
-  #track { position: relative; width: 14px; height: 280px; background: #e5e7eb; border-radius: 10px; touch-action: none; cursor: pointer; }
-  #fill { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 10px; transition: height .25s ease; }
-  #thumb { position: absolute; left: -7px; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); transition: bottom .25s ease, background .3s, transform .15s; outline: none; }
-  #track.drag #fill, #track.drag #thumb { transition: none; }
-  #track.drag #thumb { transform: scale(1.25); }
-  .lbl { font-size: .7rem; color: #6b7280; text-align: center; line-height: 1.2; }
+  /* ---------- vertical money sliders ---------- */
+  .vs { width: 78px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; background: #f9fafb; border-radius: 16px; padding: 10px 0; }
+  .vsVal { font-weight: 700; font-size: .95rem; transition: color .3s; }
+  .vsVal.bump { animation: bump .3s ease; }
+  .vsRs { font-size: .8rem; letter-spacing: 1px; min-height: 1em; }
+  .vsTrack { position: relative; width: 14px; height: 220px; background: #e5e7eb; border-radius: 10px; touch-action: none; cursor: pointer; }
+  .vsFill { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 10px; transition: height .25s ease; }
+  .vsThumb { position: absolute; left: -7px; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); transition: bottom .25s ease, background .3s, transform .15s; outline: none; }
+  .vsTrack.drag .vsFill, .vsTrack.drag .vsThumb { transition: none; }
+  .vsTrack.drag .vsThumb { transform: scale(1.25); }
+  .vsLbl { font-size: .68rem; color: #6b7280; text-align: center; line-height: 1.2; padding: 0 4px; }
 
-  /* ---------- map pins ---------- */
+  /* ---------- pins ---------- */
   .pin { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); font-size: 16px; animation: pop .35s ease both; }
   .me { width: 16px; height: 16px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(37,99,235,.25); }
   .popbtn { margin-top: 6px; border: none; background: #2563eb; color: #fff; border-radius: 8px; padding: 5px 10px; }
 
-  /* ---------- bottom sheet ---------- */
+  /* ---------- route sheet + navigation panel ---------- */
   #sheet { position: fixed; left: 50%; bottom: 0; transform: translate(-50%, 105%); width: min(660px, 100vw); max-height: 55vh; overflow-y: auto; z-index: 1200; border-radius: 24px 24px 0 0; padding: 18px 22px 24px; transition: transform .4s cubic-bezier(.2,.8,.2,1); }
   #sheet.open { transform: translate(-50%, 0); }
   #sheet h3 { margin: 0 0 2px; font-size: 1.15rem; }
   #sheet .meta { color: #6b7280; font-size: .88rem; margin-bottom: 10px; }
   #sheet ol { padding-left: 20px; margin: 8px 0; }
   #sheet li { margin: 5px 0; }
-  .banner { background: #fef3c7; color: #92400e; border-radius: 10px; padding: 6px 10px; font-size: .82rem; margin: 6px 0; }
   #sheetClose { position: absolute; right: 16px; top: 12px; border: none; background: #f3f4f6; border-radius: 50%; width: 30px; height: 30px; }
   #clearRoute { border: none; background: #fee2e2; color: #b91c1c; border-radius: 10px; padding: 6px 12px; margin-top: 6px; }
+  #nav { position: fixed; left: 50%; bottom: 14px; transform: translate(-50%, 130%); width: min(520px, calc(100vw - 24px)); z-index: 1250; padding: 14px 16px; transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+  #nav.open { transform: translate(-50%, 0); }
+  #navMain { display: flex; align-items: center; gap: 14px; }
+  #navArrow { font-size: 2.6rem; line-height: 1; }
+  #navText { font-size: 1.15rem; font-weight: 700; }
+  #navDist { color: #2563eb; font-weight: 600; }
+  #navThen, #navRemain { font-size: .85rem; color: #6b7280; margin-top: 4px; }
+  #navBtns { display: flex; gap: 8px; margin-top: 10px; }
+  #navBtns button { flex: 1; border: none; border-radius: 12px; padding: 8px; background: #f3f4f6; }
+  #navEnd { background: #fee2e2 !important; color: #b91c1c; font-weight: 600; }
 
   @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
-  @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
   @keyframes bump { 50% { transform: scale(1.3); } }
-
-  @media (max-width: 900px) {
-    #sidebar { top: auto; bottom: 14px; right: 100px; width: auto; max-height: 38vh; }
-    #priceBox { right: 8px; }
-    #track { height: 200px; }
-  }
+  @media (max-width: 700px) { .vs { width: 64px; } .vsTrack { height: 170px; } }
 </style>
 </head>
 <body>
 
 <div id="map"></div>
 
-<!-- search + transport modes -->
+<!-- search card -->
 <div id="search" class="glass">
   <div class="row">
     <span class="dot from"></span>
@@ -107,6 +130,7 @@
   <div class="row">
     <span class="dot to"></span>
     <input id="toIn" placeholder="Where do you want to go?" autocomplete="off">
+    <button id="startBtn">Start ▶</button>
     <ul class="sugg" id="toSugg"></ul>
   </div>
   <div id="modes">
@@ -119,43 +143,86 @@
   <div id="hint"></div>
 </div>
 
-<!-- left: categories + places -->
-<div id="sidebar" class="glass">
-  <h1>Student Map</h1>
-  <div class="sub">Affordable places around MEC. Open data, open source.</div>
-  <div id="cats"></div>
-  <div id="list"></div>
-  <button id="addBtn">+ Add a place</button>
-  <div id="addForm">
-    <div id="addHint">Click the map to pick the location.</div>
-    <input id="fName" placeholder="Name">
-    <select id="fCat"></select>
-    <input id="fPrice" type="number" placeholder="Avg price in Rs (optional)">
-    <textarea id="fDesc" placeholder="One-line description (optional)"></textarea>
-    <button id="fSubmit">Submit</button>
+<button id="pull" class="glass">▾ Explore</button>
+
+<!-- pull-down drawer -->
+<div id="drawer" class="glass">
+  <div id="tabs">
+    <button class="tab active" data-tab="places">🗺️ Places</button>
+    <button class="tab" data-tab="budget">💰 Budget eats</button>
+    <button class="tab date" data-tab="date">❤️ Date</button>
   </div>
+
+  <section class="tabsec active" id="tab-places">
+    <div id="cats"></div>
+    <div id="list"></div>
+    <button id="addBtn">+ Add a place</button>
+    <div id="addForm">
+      <div id="addHint">Close this panel, then click the map to pick the location.</div>
+      <input id="fName" placeholder="Name">
+      <select id="fCat"></select>
+      <input id="fPrice" type="number" placeholder="Avg price in Rs (optional)">
+      <textarea id="fDesc" placeholder="One-line description (optional)"></textarea>
+      <button id="fSubmit">Submit</button>
+    </div>
+  </section>
+
+  <section class="tabsec" id="tab-budget">
+    <div class="split">
+      <div class="grow">
+        <h2>How much money do you have left?</h2>
+        <div class="sub">Slide to set your budget for one meal. We suggest places you can afford.</div>
+        <div id="budgetList"></div>
+      </div>
+      <div id="budgetSlider"></div>
+    </div>
+  </section>
+
+  <section class="tabsec" id="tab-date">
+    <div class="split">
+      <div class="grow">
+        <h2>Date ideas 💖</h2>
+        <div class="sub">Set a budget for the two of you and get a college-friendly idea from places nearby.</div>
+        <button class="pinkBtn" id="genBtn">🎲 Surprise me</button>
+        <div id="ideaBox" style="display:none"></div>
+        <div class="group">Date spots nearby</div>
+        <div id="dateList"></div>
+      </div>
+      <div id="dateSlider"></div>
+    </div>
+  </section>
 </div>
 
-<!-- right: price index slider -->
-<div id="priceBox" class="glass">
-  <div id="priceVal">Any</div>
-  <div id="rupees"></div>
-  <div id="track"><div id="fill"></div><div id="thumb" tabindex="0" role="slider" aria-label="Maximum price"></div></div>
-  <div class="lbl">Price<br>index</div>
-</div>
-
-<!-- bottom sheet -->
+<!-- route details sheet -->
 <div id="sheet" class="glass">
   <button id="sheetClose" aria-label="Close">✕</button>
   <div id="sheetBody"></div>
 </div>
 
+<!-- live navigation panel -->
+<div id="nav" class="glass">
+  <div id="navMain">
+    <div id="navArrow">⬆️</div>
+    <div>
+      <div id="navText"></div>
+      <div id="navDist"></div>
+    </div>
+  </div>
+  <div id="navThen"></div>
+  <div id="navRemain"></div>
+  <div id="navBtns">
+    <button id="navPrev">◀ Back</button>
+    <button id="navNext">Next ▶</button>
+    <button id="navEnd">End</button>
+  </div>
+</div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 // ================= CONFIG =================
-const USE_SUPABASE = false;                       // set true once the backend is ready
+const USE_SUPABASE = false;
 const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
-const SUPABASE_KEY = "YOUR-ANON-KEY";             // anon key only, never service_role
+const SUPABASE_KEY = "YOUR-ANON-KEY";            // anon key only, never service_role
 const MEC = [10.0278, 76.3281];
 const CATS = {
   restaurant: { icon: "🍽️", color: "#ef4444" },
@@ -164,9 +231,16 @@ const CATS = {
   park:       { icon: "🌳", color: "#16a34a" },
   coworking:  { icon: "💻", color: "#0891b2" },
   clinic:     { icon: "🏥", color: "#e11d48" },
-  bus_stop:   { icon: "🚏", color: "#2563eb" }
+  bus_stop:   { icon: "🚏", color: "#2563eb" },
+  tailor:     { icon: "🧵", color: "#9333ea" },
+  theatre:    { icon: "🎬", color: "#db2777" },     // date category
+  date_spot:  { icon: "💖", color: "#ec4899" }      // date category
 };
-const ROUTERS = { walk: "routed-foot", bike: "routed-bike", car: "routed-car" };  // public OSM routing servers
+const DATE_CATS = ["theatre", "date_spot"];          // only visible in the Date tab
+const FOOD_CATS = ["restaurant", "cafe"];
+// Rough per-person guesses used by the date generator. Edit to match real prices.
+const COST = { cafeItem: 80, meal: 150, movieTicket: 200, snacks: 100, iceCream: 60 };
+const ROUTERS = { walk: "routed-foot", bike: "routed-bike", car: "routed-car" };
 const MODE_LABEL = { walk: "Walking", bike: "Cycling", car: "Car", bus: "Bus", metro: "Metro" };
 const MODE_ICON = { walk: "🚶", bike: "🚲", car: "🚗", bus: "🚌", metro: "🚇" };
 
@@ -174,9 +248,17 @@ const $ = id => document.getElementById(id);
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function fmtTime(sec) { const m = Math.max(1, Math.round(sec / 60)); return m >= 60 ? Math.floor(m / 60) + " h " + (m % 60) + " min" : m + " min"; }
 function fmtDist(m) { return m >= 1000 ? (m / 1000).toFixed(1) + " km" : Math.round(m) + " m"; }
+function haversine(a, b) {
+  const R = 6371000, r = x => x * Math.PI / 180;
+  const dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function priceColor(price) { const t = Math.min(1, price / 500); return `hsl(${120 * (1 - t)} 70% 42%)`; }
+function hint(msg) { $("hint").textContent = msg || ""; }
 
 // ================= MAP =================
-const map = L.map("map", { zoomControl: false }).setView(MEC, 14);
+const map = L.map("map", { zoomControl: false }).setView(MEC, 15);
 L.control.zoom({ position: "bottomright" }).addTo(map);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
@@ -186,101 +268,255 @@ const markerLayer = L.layerGroup().addTo(map);
 let routeLayer = null, meMarker = null;
 
 // ================= STATE =================
-let places = [], transit = {};
-let activeCat = "all", maxPrice = Infinity;
-let from = null, to = null, routes = {}, activeMode = null;
+let basePlaces = [], extras = [], places = [];
+let tab = "places", activeCat = "all";
+let money = 300, dateBudget = 400, ideaPlaces = [], lastIdea = null;
+let from = null, to = null, routes = {}, activeMode = null, lastMode = null;
+let journey = null;
+const markerByKey = {};
 
-// ================= LOAD DATA =================
+// ================= DATA =================
+function rebuild() {
+  const have = new Set(basePlaces.map(p => p.osm_id).filter(Boolean));
+  places = [...basePlaces, ...extras.filter(e => !have.has(e.osm_id))];
+  places.forEach((p, i) => p._k = String(p.id ?? p.osm_id ?? "l" + i));
+  render();
+}
 async function loadPlaces() {
   try {
     if (USE_SUPABASE) {
       const res = await fetch(SUPABASE_URL + "/rest/v1/places?select=*", { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY } });
-      places = await res.json();
+      basePlaces = await res.json();
     } else {
-      places = await (await fetch("places.json")).json();
+      basePlaces = await (await fetch("places.json")).json();
     }
-  } catch (e) { console.error("Could not load places", e); places = []; }
-  places.forEach((p, i) => p._k = String(p.id ?? "l" + i));
-  render();
+  } catch (e) { console.error("Could not load places", e); basePlaces = []; }
+  rebuild();
 }
-async function loadTransit() {
-  try { transit = await (await fetch("transit.json")).json(); } catch (e) { transit = {}; }
+// Pulls real tailors, cinemas, viewpoints, ice-cream shops and parks near MEC from OpenStreetMap
+async function loadOsmExtras() {
+  const [la, ln] = MEC;
+  const q = `[out:json][timeout:25];(
+    nwr["shop"="tailor"](around:5000,${la},${ln});
+    nwr["amenity"="cinema"](around:6000,${la},${ln});
+    nwr["tourism"~"^(viewpoint|attraction)$"](around:5000,${la},${ln});
+    nwr["amenity"="ice_cream"](around:5000,${la},${ln});
+    nwr["leisure"="park"](around:4000,${la},${ln});
+  );out center tags;`;
+  try {
+    const j = await (await fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(q))).json();
+    extras = j.elements.map(el => {
+      const tg = el.tags || {};
+      const lat = el.lat ?? el.center?.lat, lng = el.lon ?? el.center?.lon;
+      if (!tg.name || lat == null) return null;
+      let category = null;
+      if (tg.shop === "tailor") category = "tailor";
+      else if (tg.amenity === "cinema") category = "theatre";
+      else if (tg.amenity === "ice_cream" || tg.tourism) category = "date_spot";
+      else if (tg.leisure === "park") category = "park";
+      if (!category) return null;
+      return { name: tg.name, category, lat, lng, price_level: null, description: null, osm_id: el.type + "/" + el.id, verified: false, source: "osm" };
+    }).filter(Boolean);
+    rebuild();
+  } catch (e) { console.warn("OSM extras not loaded", e); }
 }
 
-// ================= RENDER (markers, list, categories) =================
+// ================= WHICH PLACES ARE VISIBLE =================
+function foodSplit() {
+  const food = places.filter(p => FOOD_CATS.includes(p.category));
+  return {
+    within: food.filter(p => p.price_level != null && p.price_level <= money).sort((a, b) => b.price_level - a.price_level),
+    unknown: food.filter(p => p.price_level == null)
+  };
+}
 function visiblePlaces() {
-  return places.filter(p =>
-    (activeCat === "all" || p.category === activeCat) &&
-    (maxPrice === Infinity || p.price_level == null || p.price_level <= maxPrice));
+  if (tab === "budget") { const f = foodSplit(); return [...f.within, ...f.unknown]; }
+  if (tab === "date") {
+    const set = new Map();
+    places.filter(p => DATE_CATS.includes(p.category)).forEach(p => set.set(p._k, p));
+    ideaPlaces.forEach(p => set.set(p._k, p));
+    return [...set.values()];
+  }
+  return places.filter(p => !DATE_CATS.includes(p.category) && (activeCat === "all" || p.category === activeCat));
 }
-function priceColor(price) { const t = Math.min(1, price / 500); return `hsl(${120 * (1 - t)} 70% 42%)`; }
 
-function renderCats() {
-  const box = $("cats"); box.innerHTML = "";
+// ================= RENDER =================
+function placeItem(p, i) {
+  const div = document.createElement("div");
+  div.className = "place"; div.style.animationDelay = Math.min(i, 12) * 25 + "ms";
+  div.innerHTML =
+    `<button class="goBtn" data-dir="${esc(p._k)}">Go</button>` +
+    (p.price_level != null ? `<span class="price-tag" style="background:${priceColor(p.price_level)}">₹${esc(p.price_level)}</span>` : "") +
+    `<b>${esc(p.name)}</b><br><small>${esc(p.category.replace("_", " "))}</small>`;
+  div.onclick = e => {
+    if (e.target.closest("[data-dir]")) return;
+    map.flyTo([p.lat, p.lng], 17);
+    const m = markerByKey[p._k]; if (m) m.openPopup();
+    closeDrawer();
+  };
+  return div;
+}
+function fillList(el, arr, emptyMsg) {
+  el.innerHTML = "";
+  if (!arr.length) { el.innerHTML = `<div class="sub">${emptyMsg}</div>`; return; }
+  arr.forEach((p, i) => el.appendChild(placeItem(p, i)));
+}
+
+function render() {
+  // categories (hide date categories here)
+  const cats = $("cats"); cats.innerHTML = "";
   const mk = (key, icon, label, n) => {
     const b = document.createElement("button");
     b.className = "cat" + (activeCat === key ? " active" : "");
     b.innerHTML = `<span>${icon}</span><span>${esc(label)}</span><span class="n">${n}</span>`;
     b.onclick = () => { activeCat = key; render(); };
-    box.appendChild(b);
+    cats.appendChild(b);
   };
-  mk("all", "🗺️", "All places", places.length);
-  Object.keys(CATS).forEach(c => mk(c, CATS[c].icon, c.replace("_", " "), places.filter(p => p.category === c).length));
-}
+  const general = places.filter(p => !DATE_CATS.includes(p.category));
+  mk("all", "🗺️", "All", general.length);
+  Object.keys(CATS).filter(c => !DATE_CATS.includes(c)).forEach(c => mk(c, CATS[c].icon, c.replace("_", " "), general.filter(p => p.category === c).length));
 
-function render() {
-  renderCats();
+  // markers
   markerLayer.clearLayers();
-  const list = $("list"); list.innerHTML = "";
-  visiblePlaces().forEach((p, i) => {
+  for (const k in markerByKey) delete markerByKey[k];
+  visiblePlaces().forEach(p => {
     const cat = CATS[p.category] || { icon: "📍", color: "#6b7280" };
     const icon = L.divIcon({ className: "", html: `<div class="pin" style="background:${cat.color}">${cat.icon}</div>`, iconSize: [34, 34], iconAnchor: [17, 17], popupAnchor: [0, -16] });
-    const marker = L.marker([p.lat, p.lng], { icon }).addTo(markerLayer);
-    marker.bindPopup(
-      `<b>${esc(p.name)}</b><br>${esc(p.category)}` +
+    const m = L.marker([p.lat, p.lng], { icon }).addTo(markerLayer);
+    m.bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.category.replace("_", " "))}` +
       (p.price_level != null ? `<br>~₹${esc(p.price_level)}` : "") +
       (p.description ? `<br>${esc(p.description)}` : "") +
       `<br><button class="popbtn" data-dir="${esc(p._k)}">Directions here</button>`);
-    const div = document.createElement("div");
-    div.className = "place"; div.style.animationDelay = (i * 30) + "ms";
-    div.innerHTML = (p.price_level != null ? `<span class="price-tag" style="background:${priceColor(p.price_level)}">₹${esc(p.price_level)}</span>` : "") +
-      `<b>${esc(p.name)}</b><br><small>${esc(p.category.replace("_", " "))}</small>`;
-    div.onclick = () => { map.flyTo([p.lat, p.lng], 17); marker.openPopup(); };
-    list.appendChild(div);
+    markerByKey[p._k] = m;
   });
+
+  // lists
+  fillList($("list"), visiblePlaces().filter(() => tab === "places"), "No places in this category yet.");
+  renderBudget();
+  fillList($("dateList"), places.filter(p => DATE_CATS.includes(p.category)), "No date spots loaded yet. They load from OpenStreetMap when you're online.");
 }
+
+function renderBudget() {
+  const f = foodSplit(), box = $("budgetList"); box.innerHTML = "";
+  const head = document.createElement("div");
+  head.innerHTML = `<div class="group">Within ₹${money}</div>`; box.appendChild(head);
+  if (f.within.length) f.within.forEach((p, i) => box.appendChild(placeItem(p, i)));
+  else box.insertAdjacentHTML("beforeend", `<div class="sub">Nothing with a known price fits ₹${money} yet.</div>`);
+  if (f.unknown.length) {
+    box.insertAdjacentHTML("beforeend", `<div class="group">Price not added yet</div>`);
+    f.unknown.forEach((p, i) => box.appendChild(placeItem(p, i)));
+  }
+}
+
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-dir]");
   if (b) goTo(b.dataset.dir);
 });
 
-// ================= PRICE SLIDER =================
-const track = $("track"), fill = $("fill"), thumb = $("thumb");
-let t = 1, dragging = false;
-function setT(v) {
-  t = Math.max(0, Math.min(1, v));
-  const price = Math.round(t * 10) * 50;
-  maxPrice = t >= 0.99 ? Infinity : price;
-  const color = `hsl(${120 * (1 - t)} 75% 45%)`;
-  fill.style.height = (t * 100) + "%";
-  fill.style.background = `linear-gradient(to top, hsl(120 70% 45%), ${color})`;
-  thumb.style.bottom = `calc(${t * 100}% - 14px)`;
-  thumb.style.background = color;
-  $("priceVal").textContent = maxPrice === Infinity ? "Any" : "≤ ₹" + price;
-  $("priceVal").style.color = color;
-  $("rupees").textContent = "₹".repeat(1 + Math.min(2, Math.floor(t * 3)));
-  $("rupees").style.color = color;
-  $("priceVal").classList.remove("bump"); void $("priceVal").offsetWidth; $("priceVal").classList.add("bump");
+// ================= MONEY SLIDER COMPONENT =================
+function makeSlider(root, { min, max, step, value, label, onChange }) {
+  root.className = "vs";
+  root.innerHTML = `<div class="vsVal"></div><div class="vsRs"></div><div class="vsTrack"><div class="vsFill"></div><div class="vsThumb" tabindex="0" role="slider" aria-label="${esc(label)}"></div></div><div class="vsLbl">${esc(label)}</div>`;
+  const track = root.querySelector(".vsTrack"), fill = root.querySelector(".vsFill"), thumb = root.querySelector(".vsThumb");
+  const val = root.querySelector(".vsVal"), rs = root.querySelector(".vsRs");
+  let dragging = false, cur = value;
+  const apply = (nt, fire) => {
+    const v = Math.round((min + Math.max(0, Math.min(1, nt)) * (max - min)) / step) * step;
+    cur = v;
+    const tt = (v - min) / (max - min);
+    const color = `hsl(${120 * tt} 75% 42%)`;     // low money = red, lots = green
+    fill.style.height = tt * 100 + "%";
+    fill.style.background = `linear-gradient(to top, hsl(0 75% 50%), ${color})`;
+    thumb.style.bottom = `calc(${tt * 100}% - 14px)`; thumb.style.background = color;
+    val.textContent = "₹" + v + (v >= max ? "+" : ""); val.style.color = color;
+    rs.textContent = "₹".repeat(1 + Math.min(2, Math.floor(tt * 3))); rs.style.color = color;
+    val.classList.remove("bump"); void val.offsetWidth; val.classList.add("bump");
+    if (fire) onChange(v);
+  };
+  const fromPtr = e => { const r = track.getBoundingClientRect(); apply(1 - (e.clientY - r.top) / r.height, true); };
+  track.addEventListener("pointerdown", e => { dragging = true; track.setPointerCapture(e.pointerId); track.classList.add("drag"); fromPtr(e); });
+  track.addEventListener("pointermove", e => { if (dragging) fromPtr(e); });
+  track.addEventListener("pointerup", () => { dragging = false; track.classList.remove("drag"); });
+  thumb.addEventListener("keydown", e => {
+    if (e.key === "ArrowUp") apply((cur + step - min) / (max - min), true);
+    if (e.key === "ArrowDown") apply((cur - step - min) / (max - min), true);
+  });
+  apply((value - min) / (max - min), true);
+}
+
+// ================= DRAWER (pull down) =================
+const drawer = $("drawer"), pull = $("pull"), search = $("search");
+function placeOverlays() {
+  const b = search.getBoundingClientRect().bottom;
+  pull.style.top = (b + 6) + "px";
+  drawer.style.top = (b + 6 + 38) + "px";
+  drawer.style.setProperty("--dtop", (b + 44) + "px");
+}
+function openDrawer() { drawer.classList.add("open"); pull.textContent = "▴ Close"; }
+function closeDrawer() { drawer.classList.remove("open"); pull.textContent = "▾ Explore"; }
+let py = 0;
+pull.addEventListener("pointerdown", e => { py = e.clientY; });
+pull.addEventListener("pointerup", e => {
+  const dy = e.clientY - py;
+  if (dy > 25) openDrawer(); else if (dy < -25) closeDrawer();
+  else drawer.classList.contains("open") ? closeDrawer() : openDrawer();
+});
+new ResizeObserver(placeOverlays).observe(search);
+window.addEventListener("resize", placeOverlays);
+
+function setTab(name) {
+  tab = name;
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".tabsec").forEach(s => s.classList.toggle("active", s.id === "tab-" + name));
+  if (name !== "date") ideaPlaces = [];
   render();
 }
-function fromPointer(e) { const r = track.getBoundingClientRect(); setT(1 - (e.clientY - r.top) / r.height); }
-track.addEventListener("pointerdown", e => { dragging = true; track.setPointerCapture(e.pointerId); track.classList.add("drag"); fromPointer(e); });
-track.addEventListener("pointermove", e => { if (dragging) fromPointer(e); });
-track.addEventListener("pointerup", () => { dragging = false; track.classList.remove("drag"); });
-thumb.addEventListener("keydown", e => {
-  if (e.key === "ArrowUp") setT(t + 0.1);
-  if (e.key === "ArrowDown") setT(t - 0.1);
-});
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+// ================= DATE IDEA GENERATOR =================
+const IDEAS = [
+  { title: "Sunset walk + a shared drink", needs: ["park", "cafe"], cost: p => 2 * (p.cafe.price_level ?? COST.cafeItem), text: p => `Stroll around ${p.park.name}, then share a drink at ${p.cafe.name}.` },
+  { title: "Movie night", needs: ["theatre"], cost: () => 2 * COST.movieTicket + COST.snacks, text: p => `Catch a movie at ${p.theatre.name} and share some snacks.` },
+  { title: "Ice cream & a view", needs: ["date_spot"], cost: () => 2 * COST.iceCream, text: p => `Head to ${p.date_spot.name}, and pick up ice cream on the way.` },
+  { title: "Budget-friendly dinner", needs: ["restaurant"], cost: p => 2 * (p.restaurant.price_level ?? COST.meal), text: p => `Share a meal at ${p.restaurant.name}.` },
+  { title: "Picnic in the park", needs: ["park"], cost: () => COST.snacks, text: p => `Bring snacks and a playlist to ${p.park.name}.` },
+  { title: "Study date", needs: ["library", "cafe"], cost: p => 2 * (p.cafe.price_level ?? COST.cafeItem), text: p => `Study together at ${p.library.name}, then reward yourselves at ${p.cafe.name}.` }
+];
+function nearestOf(cat) {
+  const ref = from || { lat: MEC[0], lng: MEC[1] };
+  const c = places.filter(p => p.category === cat).sort((a, b) => haversine(ref, a) - haversine(ref, b)).slice(0, 3);
+  return c.length ? c[Math.floor(Math.random() * c.length)] : null;
+}
+function genIdea(avoid) {
+  const pool = [...IDEAS].sort(() => Math.random() - .5);
+  for (const idea of pool) {
+    if (avoid && idea.title === avoid) continue;
+    const picks = {}; let ok = true;
+    for (const c of idea.needs) { const n = nearestOf(c); if (!n) { ok = false; break; } picks[c] = n; }
+    if (!ok) continue;
+    const cost = idea.cost(picks);
+    if (cost <= dateBudget) return { idea, picks, cost };
+  }
+  return null;
+}
+function showIdea() {
+  const r = genIdea(lastIdea) || genIdea(null);
+  const box = $("ideaBox"); box.style.display = "block";
+  if (!r) {
+    ideaPlaces = []; render();
+    box.innerHTML = `<h3>No idea fits yet</h3><div>Try a higher budget, or wait for nearby places to load (needs internet).</div>`;
+    return;
+  }
+  lastIdea = r.idea.title;
+  ideaPlaces = Object.values(r.picks); render();
+  const first = r.picks[r.idea.needs[0]];
+  box.innerHTML = `<h3>${esc(r.idea.title)}</h3><div>${esc(r.idea.text(r.picks))}</div>
+    <div class="sub" style="margin-top:6px">About ₹${Math.round(r.cost)} for two (rough estimate)</div>
+    <button class="pinkBtn" data-dir="${esc(first._k)}">Take me there</button>
+    <button class="softBtn" id="againBtn">Another idea</button>`;
+  $("againBtn").onclick = showIdea;
+}
+$("genBtn").onclick = showIdea;
 
 // ================= SEARCH + SUGGESTIONS =================
 function attachSuggest(input, listEl, onPick) {
@@ -306,7 +542,7 @@ function attachSuggest(input, listEl, onPick) {
         const url = "https://nominatim.openstreetmap.org/search?format=json&limit=4&countrycodes=in&viewbox=76.1,10.2,76.5,9.8&q=" + encodeURIComponent(q);
         const j = await (await fetch(url)).json();
         show([...local, ...j.map(x => ({ label: x.display_name.split(",").slice(0, 2).join(","), lat: +x.lat, lng: +x.lon, tag: "OpenStreetMap" }))]);
-      } catch (e) { /* offline or rate limited: local matches still show */ }
+      } catch (e) { /* offline or rate limited */ }
     }, 600);
   });
   input.addEventListener("keydown", e => { if (e.key === "Enter") { const li = listEl.querySelector("li"); if (li) li.click(); } });
@@ -317,16 +553,18 @@ attachSuggest($("toIn"), $("toSugg"), it => { to = it; $("toIn").value = it.labe
 function goTo(k) {
   const p = places.find(x => x._k === k); if (!p) return;
   to = { label: p.name, lat: p.lat, lng: p.lng, placeId: p._k };
-  $("toIn").value = p.name; map.closePopup(); computeAll();
+  $("toIn").value = p.name; map.closePopup(); closeDrawer(); computeAll();
 }
 
 // ================= CURRENT LOCATION =================
+function showMe(lat, lng) {
+  if (meMarker) map.removeLayer(meMarker);
+  meMarker = L.marker([lat, lng], { icon: L.divIcon({ className: "", html: '<div class="me"></div>', iconSize: [16, 16] }) }).addTo(map);
+}
 function setFrom(lat, lng, label, inputText) {
   from = { lat, lng, label };
   $("fromIn").value = inputText || label;
-  if (meMarker) map.removeLayer(meMarker);
-  meMarker = L.marker([lat, lng], { icon: L.divIcon({ className: "", html: '<div class="me"></div>', iconSize: [16, 16] }) }).addTo(map);
-  computeAll();
+  showMe(lat, lng); computeAll();
 }
 function locate() {
   if (!navigator.geolocation) { fallbackFrom(); return; }
@@ -334,10 +572,7 @@ function locate() {
     p => setFrom(p.coords.latitude, p.coords.longitude, "Current location"),
     () => fallbackFrom(), { timeout: 8000 });
 }
-function fallbackFrom() {
-  $("hint").textContent = "Location unavailable, using MEC as the starting point.";
-  setFrom(MEC[0], MEC[1], "Model Engineering College");
-}
+function fallbackFrom() { hint("Location unavailable, using MEC as the starting point."); setFrom(MEC[0], MEC[1], "Model Engineering College"); }
 $("locBtn").onclick = locate;
 
 // ================= ROUTES =================
@@ -347,26 +582,23 @@ async function fetchRoute(mode) {
   if (j.code !== "Ok") throw new Error(j.code);
   return j.routes[0];
 }
-function getTransit(mode) { return to && to.placeId != null ? (transit[String(to.placeId)] || {})[mode] : null; }
-
 async function computeAll() {
   routes = {};
-  ["walk", "bike", "car", "bus", "metro"].forEach(m => $("t-" + m).textContent = MODE_LABEL[m].replace("Walking", "Walk").replace("Cycling", "Cycle"));
+  ["walk", "bike", "car"].forEach(m => $("t-" + m).textContent = { walk: "Walk", bike: "Cycle", car: "Car" }[m]);
+  ["bus", "metro"].forEach(m => $("t-" + m).textContent = "Soon");
   if (!from || !to) return;
-  $("hint").textContent = "";
+  hint("");
   await Promise.all(["walk", "bike", "car"].map(async m => {
     $("t-" + m).textContent = "…";
     try { routes[m] = await fetchRoute(m); $("t-" + m).textContent = fmtTime(routes[m].duration); }
     catch (e) { $("t-" + m).textContent = "n/a"; console.error(m, e); }
   }));
-  ["bus", "metro"].forEach(m => { const d = getTransit(m); $("t-" + m).textContent = d ? d.duration_min + " min" : "—"; });
   if (activeMode) showMode(activeMode);
 }
-
 function drawRoute(route, color) {
   if (routeLayer) map.removeLayer(routeLayer);
   routeLayer = L.geoJSON(route.geometry, { style: { color, weight: 6, opacity: .85 } }).addTo(map);
-  map.fitBounds(routeLayer.getBounds(), { padding: [90, 90] });
+  map.fitBounds(routeLayer.getBounds(), { padding: [120, 80] });
 }
 function stepText(s) {
   const m = s.maneuver || {}, name = s.name ? " on " + s.name : "";
@@ -376,8 +608,14 @@ function stepText(s) {
   if (m.type === "roundabout" || m.type === "rotary") return "Take the roundabout" + name;
   return (m.modifier ? "Go " + m.modifier : "Continue") + name;
 }
+function arrow(s) {
+  const m = s.maneuver || {};
+  if (m.type === "arrive") return "🏁";
+  if (m.type === "depart") return "🚦";
+  return ({ left: "⬅️", right: "➡️", "slight left": "↖️", "slight right": "↗️", "sharp left": "↙️", "sharp right": "↘️", straight: "⬆️", uturn: "↩️" })[m.modifier] || "⬆️";
+}
 
-// ================= BOTTOM SHEET =================
+// ================= ROUTE SHEET =================
 function openSheet(html) { $("sheetBody").innerHTML = html; $("sheet").classList.add("open"); }
 function closeSheet() { $("sheet").classList.remove("open"); document.querySelectorAll(".mode").forEach(b => b.classList.remove("active")); activeMode = null; }
 $("sheetClose").onclick = closeSheet;
@@ -385,28 +623,80 @@ $("sheetClose").onclick = closeSheet;
 function showMode(mode) {
   activeMode = mode;
   document.querySelectorAll(".mode").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
-  if (!from || !to) { $("hint").textContent = "Pick a destination first."; closeSheet(); return; }
+  if (!from || !to) { hint("Pick a destination first."); closeSheet(); return; }
   const head = `<h3>${MODE_ICON[mode]} ${MODE_LABEL[mode]}`;
   const route = `<div class="meta">${esc(from.label)} → ${esc(to.label)}</div>`;
-
+  closeDrawer();
   if (ROUTERS[mode]) {
+    lastMode = mode;
     const r = routes[mode];
     if (!r) { openSheet(head + "</h3>" + route + "<p>Couldn't get a route right now. Check your connection and try again.</p>"); return; }
     drawRoute(r, mode === "car" ? "#2563eb" : mode === "bike" ? "#16a34a" : "#f59e0b");
     const steps = r.legs[0].steps.map(s => `<li>${esc(stepText(s))} <small>(${fmtDist(s.distance)})</small></li>`).join("");
     openSheet(`${head} · ${fmtTime(r.duration)}</h3>` + route + `<div class="meta">${fmtDist(r.distance)}</div><ol>${steps}</ol><button id="clearRoute">Clear route</button>`);
   } else {
-    const d = getTransit(mode);
-    if (!d) { openSheet(head + "</h3>" + route + `<p>No verified ${MODE_LABEL[mode].toLowerCase()} details for this place yet. This is open data, so you can add them in <code>transit.json</code>.</p>`); return; }
-    const steps = d.steps.map(s => `<li>${esc(s)}</li>`).join("");
-    openSheet(`${head} · ${esc(d.duration_min)} min</h3>` + `<div class="meta">From ${esc(d.from)} → ${esc(to.label)}${d.fare_rs != null ? " · ~₹" + esc(d.fare_rs) : ""}</div>` +
-      (d.sample ? `<div class="banner">Sample data for the demo. Verify timings before relying on it.</div>` : "") + `<ol>${steps}</ol>`);
+    openSheet(head + "</h3>" + route + `<p>${MODE_LABEL[mode]} routes are coming soon.</p>`);
   }
 }
 document.querySelectorAll(".mode").forEach(b => b.onclick = () => showMode(b.dataset.mode));
 document.addEventListener("click", e => {
   if (e.target.id === "clearRoute") { if (routeLayer) map.removeLayer(routeLayer); routeLayer = null; closeSheet(); }
 });
+
+// ================= START JOURNEY (live directions) =================
+async function startJourney() {
+  if (!from || !to) { hint("Pick a start and a destination first."); return; }
+  const mode = ROUTERS[activeMode] ? activeMode : (lastMode || "walk");
+  hint("Getting directions…");
+  try { if (!routes[mode]) routes[mode] = await fetchRoute(mode); }
+  catch (e) { hint("Couldn't get directions. Check your connection."); return; }
+  hint("");
+  lastMode = mode;
+  const r = routes[mode];
+  closeSheet(); closeDrawer();
+  drawRoute(r, mode === "car" ? "#2563eb" : mode === "bike" ? "#16a34a" : "#f59e0b");
+  endJourney(true);
+  journey = { mode, steps: r.legs[0].steps, i: 0, watch: null };
+  $("nav").classList.add("open");
+  updateNav(false);
+  if (navigator.geolocation) {
+    journey.watch = navigator.geolocation.watchPosition(onPos, () => {}, { enableHighAccuracy: true, maximumAge: 2000 });
+  }
+}
+function onPos(p) {
+  if (!journey) return;
+  const here = { lat: p.coords.latitude, lng: p.coords.longitude };
+  showMe(here.lat, here.lng);
+  const next = journey.steps[journey.i + 1];
+  if (next) {
+    const [lng, lat] = next.maneuver.location;
+    if (haversine(here, { lat, lng }) < 30) { journey.i++; updateNav(false); }
+  }
+  map.panTo([here.lat, here.lng]);
+}
+function updateNav(center) {
+  const j = journey; if (!j) return;
+  const s = j.steps[j.i], nxt = j.steps[j.i + 1];
+  const last = j.i >= j.steps.length - 1;
+  $("navArrow").textContent = arrow(s);
+  $("navText").textContent = last ? "You have arrived 🎉" : stepText(s);
+  $("navDist").textContent = last ? "" : "for " + fmtDist(s.distance);
+  $("navThen").textContent = nxt && !last ? "Then: " + stepText(nxt) : "";
+  let d = 0, t = 0; for (let k = j.i; k < j.steps.length; k++) { d += j.steps[k].distance; t += j.steps[k].duration; }
+  $("navRemain").textContent = last ? "" : fmtDist(d) + " · " + fmtTime(t) + " left";
+  if (center) { const [lng, lat] = s.maneuver.location; map.flyTo([lat, lng], 18); }
+  if (last && j.watch != null) { navigator.geolocation.clearWatch(j.watch); j.watch = null; }
+}
+function endJourney(silent) {
+  if (journey && journey.watch != null) navigator.geolocation.clearWatch(journey.watch);
+  journey = null;
+  $("nav").classList.remove("open");
+  if (!silent && routeLayer) { map.removeLayer(routeLayer); routeLayer = null; }
+}
+$("startBtn").onclick = startJourney;
+$("navNext").onclick = () => { if (journey && journey.i < journey.steps.length - 1) { journey.i++; updateNav(true); } };
+$("navPrev").onclick = () => { if (journey && journey.i > 0) { journey.i--; updateNav(true); } };
+$("navEnd").onclick = () => endJourney(false);
 
 // ================= ADD A PLACE =================
 let addMode = false, picked = null, pickMarker = null;
@@ -432,7 +722,7 @@ $("fSubmit").onclick = async () => {
     if (!res.ok) { alert("Could not save. Check the console."); console.error(await res.text()); return; }
     await loadPlaces();
   } else {
-    np._k = "l" + places.length; places.push(np); render();
+    basePlaces.push(np); rebuild();
   }
   ["fName", "fPrice", "fDesc"].forEach(id => $(id).value = "");
   if (pickMarker) map.removeLayer(pickMarker);
@@ -441,9 +731,10 @@ $("fSubmit").onclick = async () => {
 Object.keys(CATS).forEach(c => $("fCat").add(new Option(c.replace("_", " "), c)));
 
 // ================= START =================
-setT(1);
-loadTransit();
-loadPlaces();
+placeOverlays();
+makeSlider($("budgetSlider"), { min: 0, max: 500, step: 50, value: 300, label: "Money left for a meal", onChange: v => { money = v; render(); } });
+makeSlider($("dateSlider"), { min: 0, max: 1000, step: 100, value: 400, label: "Date budget for two", onChange: v => { dateBudget = v; } });
+(async () => { await loadPlaces(); loadOsmExtras(); })();
 locate();
 </script>
 </body>
