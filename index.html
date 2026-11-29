@@ -303,22 +303,41 @@ function rebuild() {
   render();
 }
 async function loadPlaces() {
+  const fallback = async () => { try { return await (await fetch("places.json")).json(); } catch (e) { return []; } };
   try {
     if (USE_SUPABASE) {
       const res = await fetch(SUPABASE_URL + "/rest/v1/places?select=*", { headers: { apikey: SUPABASE_KEY, ...AUTH_HDR } });
       if (!res.ok) throw new Error("Supabase " + res.status);
       basePlaces = await res.json();
+      if (!Array.isArray(basePlaces) || !basePlaces.length) throw new Error("database returned no places");
     } else {
-      basePlaces = await (await fetch("places.json")).json();
+      basePlaces = await fallback();
     }
   } catch (e) {
-    console.error("Could not load places from the database, falling back to places.json", e);
-    try { basePlaces = await (await fetch("places.json")).json(); } catch (e2) { basePlaces = []; }
+    console.error("Using places.json instead of the database:", e);
+    basePlaces = await fallback();
   }
   rebuild();
 }
-// Pulls real tailors, cinemas, viewpoints, ice-cream shops and parks near MEC from OpenStreetMap
+// Pulls real tailors, cinemas, viewpoints, ice-cream shops and parks near MEC from OpenStreetMap.
+// Tries two public servers, and keeps the last good result in the browser so the demo still works if they are busy.
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+function parseOsm(j) {
+  return j.elements.map(el => {
+    const tg = el.tags || {};
+    const lat = el.lat ?? el.center?.lat, lng = el.lon ?? el.center?.lon;
+    if (!tg.name || lat == null) return null;
+    let category = null;
+    if (tg.shop === "tailor") category = "tailor";
+    else if (tg.amenity === "cinema") category = "theatre";
+    else if (tg.amenity === "ice_cream" || tg.tourism) category = "date_spot";
+    else if (tg.leisure === "park") category = "park";
+    if (!category) return null;
+    return { name: tg.name, category, lat, lng, price_level: null, description: null, osm_id: el.type + "/" + el.id, verified: false, source: "osm" };
+  }).filter(Boolean);
+}
 async function loadOsmExtras() {
+  try { const c = JSON.parse(localStorage.getItem("sm_osm_cache") || "[]"); if (c.length) { extras = c; rebuild(); } } catch (e) {}
   const [la, ln] = MEC;
   const q = `[out:json][timeout:25];(
     nwr["shop"="tailor"](around:5000,${la},${ln});
@@ -327,22 +346,16 @@ async function loadOsmExtras() {
     nwr["amenity"="ice_cream"](around:5000,${la},${ln});
     nwr["leisure"="park"](around:4000,${la},${ln});
   );out center tags;`;
-  try {
-    const j = await (await fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(q))).json();
-    extras = j.elements.map(el => {
-      const tg = el.tags || {};
-      const lat = el.lat ?? el.center?.lat, lng = el.lon ?? el.center?.lon;
-      if (!tg.name || lat == null) return null;
-      let category = null;
-      if (tg.shop === "tailor") category = "tailor";
-      else if (tg.amenity === "cinema") category = "theatre";
-      else if (tg.amenity === "ice_cream" || tg.tourism) category = "date_spot";
-      else if (tg.leisure === "park") category = "park";
-      if (!category) return null;
-      return { name: tg.name, category, lat, lng, price_level: null, description: null, osm_id: el.type + "/" + el.id, verified: false, source: "osm" };
-    }).filter(Boolean);
-    rebuild();
-  } catch (e) { console.warn("OSM extras not loaded", e); }
+  for (const base of OVERPASS) {
+    try {
+      const res = await fetch(base + "?data=" + encodeURIComponent(q));
+      if (!res.ok) throw new Error(base + " " + res.status);
+      extras = parseOsm(await res.json());
+      try { localStorage.setItem("sm_osm_cache", JSON.stringify(extras)); } catch (e) {}
+      rebuild();
+      return;
+    } catch (e) { console.warn("OSM extras failed on " + base, e); }
+  }
 }
 
 // ================= RATINGS =================
