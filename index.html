@@ -356,6 +356,11 @@ async function loadOsmExtras() {
       return;
     } catch (e) { console.warn("OSM extras failed on " + base, e); }
   }
+  // Last resort: a saved copy of the OSM results committed to the repo (osm-extras.json)
+  if (!extras.length) {
+    try { extras = await (await fetch("osm-extras.json")).json(); rebuild(); }
+    catch (e) { console.warn("No saved OSM extras either", e); }
+  }
 }
 
 // ================= RATINGS =================
